@@ -1,0 +1,14 @@
+{
+  "name": "portal-video-aceh-tengah",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Video portal for Pemerintah Kabupaten Aceh Tengah",
+  "scripts": {
+    "build": "npx tailwindcss -i app/static/css/input.css -o app/static/css/tailwind.css",
+    "watch": "npx tailwindcss -i app/static/css/input.css -o app/static/css/tailwind.css --watch",
+    "build:min": "npx tailwindcss -i app/static/css/input.css -o app/static/css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.1"
+  }
+}

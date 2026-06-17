@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Portal Video Aceh Tengah{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/aceh-tengah.css') }}">
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-dark-950 text-white min-h-screen">
+    <!-- Ambient Background -->
+    <div class="ambient"><div class="ambient-orb"></div><div class="ambient-orb"></div><div class="ambient-orb"></div></div>
+
+    <!-- ═══ NAVBAR ═══ -->
+    <nav class="nav-glass sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center justify-between h-14">
+                <!-- Logo -->
+                <a href="/" class="flex items-center gap-2.5 shrink-0">
+                    <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-act-500 to-gold-400 flex items-center justify-center text-[11px] font-bold text-white">AT</span>
+                    <span class="text-sm font-semibold text-white/80 hidden sm:block">Aceh Tengah</span>
+                </a>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Beranda</a>
+                    <!-- OPD Dropdown toggle -->
+                    <button id="opdToggle" class="nav-link flex items-center gap-1.5" onclick="toggleOpdDropdown()">
+                        OPD
+                        <svg class="w-3 h-3 transition-transform duration-200" id="opdArrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+                    </button>
+                    {% if current_user.is_authenticated %}
+                    <a href="/admin/" class="nav-link">Admin</a>
+                    {% endif %}
+                </div>
+
+                <!-- Search & Hamburger -->
+                <div class="flex items-center gap-3">
+                    <a href="/search" class="md:hidden text-white/40 hover:text-white/70 text-lg">🔍</a>
+                    <button id="hamburger" class="md:hidden text-white/40 hover:text-white/70 p-1" onclick="toggleMobile()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Nav Links -->
+            <div id="mobileNav" class="md:hidden hidden pb-3 space-y-1">
+                <a href="/" class="block px-3 py-2 text-sm text-white/60 rounded-lg hover:bg-white/5 {% if request.path == '/' %}text-gold-400{% endif %}">Beranda</a>
+                <a href="/search" class="block px-3 py-2 text-sm text-white/60 rounded-lg hover:bg-white/5">Cari Video</a>
+                {% if current_user.is_authenticated %}
+                <a href="/admin/" class="block px-3 py-2 text-sm text-white/60 rounded-lg hover:bg-white/5">Admin</a>
+                {% endif %}
+                <!-- Mobile OPD -->
+                <details class="px-3">
+                    <summary class="py-2 text-sm text-white/60 cursor-pointer">OPD</summary>
+                    <div class="mt-1 space-y-0.5 pl-3">
+                        {% for o in opds %}
+                        <a href="/opd/{{ o.kode }}" class="block py-1.5 text-[12px] text-white/40 hover:text-gold-400">{{ o.nama }}</a>
+                        {% endfor %}
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <!-- ═══ OPD DROPDOWN ═══ -->
+        <div id="opdDropdown" class="opd-dropdown">
+            <div class="max-w-6xl mx-auto">
+                <div class="opd-dropdown-inner grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div>
+                        <div class="opd-group-title">Sekretariat</div>
+                        {% for o in opd_sekretariat %}
+                        <a href="/opd/{{ o.kode }}" class="opd-link truncate">{{ o.nama }}</a>
+                        {% endfor %}
+                    </div>
+                    <div>
+                        <div class="opd-group-title">Dinas</div>
+                        {% for o in opd_dinas %}
+                        <a href="/opd/{{ o.kode }}" class="opd-link truncate">{{ o.nama }}</a>
+                        {% endfor %}
+                    </div>
+                    <div>
+                        <div class="opd-group-title">Badan / Lembaga</div>
+                        {% for o in opd_badan %}
+                        <a href="/opd/{{ o.kode }}" class="opd-link truncate">{{ o.nama }}</a>
+                        {% endfor %}
+                    </div>
+                    <div>
+                        <div class="opd-group-title">Kecamatan</div>
+                        {% for o in opd_kecamatan %}
+                        <a href="/opd/{{ o.kode }}" class="opd-link truncate">{{ o.nama }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main class="max-w-6xl mx-auto px-4 py-6 fade-in">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash-msg flash-{{ category }}">
+            {% if category == 'success' %}✅{% elif category == 'error' %}⚠️{% else %}ℹ️{% endif %}
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="border-t border-white/[0.03] mt-12">
+        <div class="max-w-6xl mx-auto px-4 py-6 text-center">
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <span class="w-5 h-5 rounded bg-gradient-to-br from-act-500 to-gold-400 flex items-center justify-center text-[7px] font-bold text-white">AT</span>
+                <span class="text-xs text-white/30">Portal Video Aceh Tengah v1.0</span>
+            </div>
+            <p class="text-[10px] text-white/15">Pemerintah Kabupaten Aceh Tengah — 2026</p>
+        </div>
+    </footer>
+
+    <script>
+    // ── OPD Dropdown ──
+    function toggleOpdDropdown() {
+        const dd = document.getElementById('opdDropdown');
+        const arrow = document.getElementById('opdArrow');
+        dd.classList.toggle('open');
+        if (arrow) arrow.style.transform = dd.classList.contains('open') ? 'rotate(180deg)' : '';
+    }
+    document.addEventListener('click', function(e) {
+        const dd = document.getElementById('opdDropdown');
+        const toggle = document.getElementById('opdToggle');
+        if (dd && toggle && !toggle.contains(e.target) && !dd.contains(e.target)) {
+            dd.classList.remove('open');
+            const arrow = document.getElementById('opdArrow');
+            if (arrow) arrow.style.transform = '';
+        }
+    });
+
+    // ── Mobile nav ──
+    function toggleMobile() {
+        document.getElementById('mobileNav').classList.toggle('hidden');
+    }
+
+    // ── Keyboard shortcut ──
+    document.addEventListener('keydown', function(e) {
+        if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && e.target.getAttribute('contenteditable') !== 'true') {
+            e.preventDefault();
+            const q = document.querySelector('input[name="q"]');
+            if (q) q.focus();
+        }
+    });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

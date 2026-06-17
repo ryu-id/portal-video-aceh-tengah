@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ video.title }} — Portal Video Aceh Tengah{% endblock %}
+
+{% block extra_head %}
+<meta property="og:title" content="{{ video.title }}">
+<meta property="og:description" content="{{ video.deskripsi[:200] if video.deskripsi else 'Video dari ' + video.opd.nama }}">
+<meta property="og:image" content="{% if video.thumbnail %}{{ url_for('public.serve_thumb', filename=video.thumbnail, _external=True) }}{% endif %}">
+<meta property="og:type" content="video.other">
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb mb-5">
+        <a href="/">Beranda</a>
+        <span class="sep">›</span>
+        {% if video.opd %}
+        <a href="/opd/{{ video.opd.kode }}">{{ video.opd.nama }}</a>
+        <span class="sep">›</span>
+        {% endif %}
+        <span class="current truncate max-w-[200px]">{{ video.title }}</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main -->
+        <div class="lg:col-span-2">
+            <!-- Player -->
+            <div class="player-container mb-4">
+                {% if video.source_type == 'embed' and video.embed_url %}
+                <iframe src="{{ video.embed_url }}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe>
+                {% elif video.file_path %}
+                <video src="{{ url_for('public.serve_video', filename=video.file_path) }}" controls poster="{% if video.thumbnail %}{{ url_for('public.serve_thumb', filename=video.thumbnail) }}{% endif %}"></video>
+                {% else %}
+                <div class="flex items-center justify-center h-full text-white/20 text-lg">🎬 Video tidak tersedia</div>
+                {% endif %}
+            </div>
+
+            <!-- Video Info -->
+            <div class="player-info">
+                <h1 class="text-lg font-bold text-white/90 mb-2">{{ video.title }}</h1>
+                <div class="flex flex-wrap items-center gap-3 mb-3">
+                    {% if video.opd %}
+                    <a href="/opd/{{ video.opd.kode }}" class="badge-opd">🏛️ {{ video.opd.nama }}</a>
+                    {% endif %}
+                    {% if video.kategori %}
+                    <span class="badge-gold">{{ video.kategori }}</span>
+                    {% endif %}
+                    <span class="text-xs text-white/30">👁 {{ video.views }}x ditonton</span>
+                    {% if video.created_at %}
+                    <span class="text-xs text-white/20">📅 {{ video.created_at[:10] }}</span>
+                    {% endif %}
+                </div>
+                {% if video.deskripsi %}
+                <p class="text-sm text-white/40 leading-relaxed">{{ video.deskripsi }}</p>
+                {% endif %}
+                {% if video.tags %}
+                <div class="flex flex-wrap gap-1.5 mt-3">
+                    {% for tag in video.tags.split(',') %}
+                    <span class="tag">#{{ tag.strip() }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            {% if suggestions %}
+            <h3 class="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Video Lainnya</h3>
+            <div class="space-y-3">
+                {% for v in suggestions %}
+                <a href="/player/{{ v.id }}" class="flex gap-3 group no-underline">
+                    <div class="w-28 md:w-36 shrink-0 aspect-video rounded-lg overflow-hidden bg-dark-800">
+                        {% if v.thumbnail %}
+                        <img src="{{ url_for('public.serve_thumb', filename=v.thumbnail) }}" alt="{{ v.title }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-lg text-white/10">🎬</div>
+                        {% endif %}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-medium text-white/70 group-hover:text-white transition-colors line-clamp-2">{{ v.title }}</div>
+                        {% if v.opd %}
+                        <div class="text-[11px] text-white/30 mt-1">🏛️ {{ v.opd.nama|truncate(20) }}</div>
+                        {% endif %}
+                        <div class="text-[11px] text-white/20">{{ v.views }}x ditonton</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sumber Info -->
+    <div class="mt-6 text-center">
+        <p class="text-[10px] text-white/15">
+            Sumber: {% if video.source_type == 'embed' %}URL Eksternal{% else %}Unggahan Lokal{% endif %}
+            {% if video.source_url %} · <a href="{{ video.source_url }}" target="_blank" class="underline hover:text-white/30">Buka sumber asli</a>{% endif %}
+        </p>
+    </div>
+</div>
+{% endblock %}

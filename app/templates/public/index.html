@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Portal Video Aceh Tengah{% endblock %}
+
+{% block content %}
+<!-- ═══ HERO ═══ -->
+<section class="hero-section">
+    <h1 class="hero-title">Portal Video<br>Aceh Tengah</h1>
+    <p class="hero-subtitle">Kanal resmi informasi dan dokumentasi kegiatan 52 Perangkat Daerah di lingkungan Pemerintah Kabupaten Aceh Tengah</p>
+    
+    <!-- Search -->
+    <form action="/search" method="GET" class="max-w-md mx-auto mb-8 relative">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="q" placeholder="Cari video, kegiatan, atau OPD..." class="search-bar" autocomplete="off">
+    </form>
+
+    <!-- Stats -->
+    {% if stats %}
+    <div class="hero-stats">
+        <div class="hero-stat">
+            <div class="hero-stat-value">{{ stats.total_videos }}</div>
+            <div class="hero-stat-label">Video</div>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-value">{{ stats.total_opds }}</div>
+            <div class="hero-stat-label">OPD</div>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-value">{{ stats.total_views }}</div>
+            <div class="hero-stat-label">Tayangan</div>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- ═══ KATEGORI CEPAT ═══ -->
+{% if opd_dinas %}
+<section class="mb-10">
+    <h2 class="text-sm font-semibold text-white/50 uppercase tracking-wider mb-4">Jelajahi OPD</h2>
+    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5">
+        {% for o in opd_dinas[:16] %}
+        <a href="/opd/{{ o.kode }}" class="cat-card">
+            <div class="cat-card-icon">🏛️</div>
+            <div class="cat-card-title text-[10px] leading-tight">{{ o.nama|replace('Dinas ', '')|truncate(18) }}</div>
+        </a>
+        {% endfor %}
+        <a href="#" onclick="toggleOpdDropdown(); return false;" class="cat-card border-dashed border-white/10">
+            <div class="cat-card-icon text-lg">+</div>
+            <div class="cat-card-title text-[10px]">Lainnya</div>
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<div class="divider mb-8"></div>
+
+<!-- ═══ VIDEO TERBARU ═══ -->
+<section>
+    <div class="flex items-center justify-between mb-5">
+        <h2 class="text-lg font-bold text-white/80">Video Terbaru</h2>
+        {% if videos|length >= 24 %}
+        <a href="/search" class="text-xs text-gold-400/60 hover:text-gold-400 transition-colors">Lihat semua →</a>
+        {% endif %}
+    </div>
+
+    {% if videos %}
+    <div class="video-grid">
+        {% for v in videos %}
+        <a href="/player/{{ v.id }}" class="video-card no-underline">
+            <div class="relative">
+                {% if v.thumbnail %}
+                <img src="{{ url_for('public.serve_thumb', filename=v.thumbnail) }}" alt="{{ v.title }}" class="thumbnail" loading="lazy">
+                {% else %}
+                <div class="thumbnail flex items-center justify-center text-3xl text-white/10">🎬</div>
+                {% endif %}
+                <div class="overlay">
+                    {% if v.kategori %}<span class="category-badge">{{ v.kategori }}</span>{% endif %}
+                    {% if v.duration %}<span class="duration-badge">{{ v.duration }}</span>{% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="card-title">{{ v.title }}</div>
+                <div class="card-meta">
+                    {% if v.opd %}<span class="card-opd">🏛️ {{ v.opd.nama|truncate(20) }}</span>{% endif %}
+                    <span class="card-views">👁 {{ v.views }}x</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🎬</div>
+        <div class="empty-state-title">Belum ada video</div>
+        <div class="empty-state-desc">Video akan tampil di sini setelah ditambahkan melalui panel admin</div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- ═══ JELAJAHI KECAMATAN ═══ -->
+{% if opd_kecamatan %}
+<section class="mt-12">
+    <div class="divider mb-8"></div>
+    <h2 class="text-sm font-semibold text-white/50 uppercase tracking-wider mb-4">Kecamatan</h2>
+    <div class="flex flex-wrap gap-2">
+        {% for o in opd_kecamatan %}
+        <a href="/opd/{{ o.kode }}" class="filter-chip">{{ o.nama|replace('Kecamatan ', '') }}</a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

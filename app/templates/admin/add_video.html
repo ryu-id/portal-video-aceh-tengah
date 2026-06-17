@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Tambah Video — Admin Aceh Tengah{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="flex items-center gap-2 mb-6">
+        <a href="{{ url_for('admin.videos') }}" class="text-white/20 hover:text-white/40 transition-colors text-lg">←</a>
+        <h1 class="text-lg font-bold text-white/80">Tambah Video Baru</h1>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="glass-card-static p-6 space-y-5">
+        <!-- Judul -->
+        <div>
+            <label class="form-label">Judul Video</label>
+            <input type="text" name="title" class="form-input" placeholder="Contoh: Rapat Koordinasi Dinas Kominfo" required>
+        </div>
+
+        <!-- OPD -->
+        <div>
+            <label class="form-label">Perangkat Daerah</label>
+            <select name="opd_id" class="form-select" required>
+                <option value="">— Pilih OPD —</option>
+                {% for o in opds %}
+                <option value="{{ o.id }}">{{ o.nama }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Source Type -->
+        <div>
+            <label class="form-label">Tipe Sumber Video</label>
+            <select name="source_type" id="source_type" class="form-select" onchange="toggleSource()">
+                <option value="local">Unggah File</option>
+                <option value="embed">URL Eksternal (YouTube/FB/IG/TikTok)</option>
+            </select>
+        </div>
+
+        <!-- Upload File -->
+        <div id="upload_file">
+            <label class="form-label">File Video</label>
+            <input type="file" name="video_file" accept="video/*" class="w-full text-xs text-white/30 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-act-500/10 file:text-act-400 hover:file:bg-act-500/20 transition-all">
+            <div class="text-[10px] text-white/15 mt-1">Format: mp4, webm, mov. Maks 200MB</div>
+        </div>
+
+        <!-- Embed URL -->
+        <div id="embed_url" style="display:none">
+            <label class="form-label">URL Video</label>
+            <input type="text" name="embed_url" class="form-input" placeholder="https://www.youtube.com/watch?v=...">
+            <div class="text-[10px] text-white/15 mt-1">YouTube, Facebook, Instagram, TikTok — auto-detect</div>
+        </div>
+
+        <!-- Thumbnail -->
+        <div>
+            <label class="form-label">Thumbnail (opsional)</label>
+            <input type="file" name="thumbnail" accept="image/*" class="w-full text-xs text-white/30 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-gold-400/10 file:text-gold-400 hover:file:bg-gold-400/20 transition-all">
+        </div>
+
+        <!-- Kategori -->
+        <div>
+            <label class="form-label">Kategori</label>
+            <input type="text" name="kategori" class="form-input" placeholder="Rapat, Sosialisasi, Dokumentasi, dll">
+        </div>
+
+        <!-- Deskripsi -->
+        <div>
+            <label class="form-label">Deskripsi</label>
+            <textarea name="deskripsi" rows="3" class="form-input resize-none" placeholder="Deskripsi video..."></textarea>
+        </div>
+
+        <!-- Tags -->
+        <div>
+            <label class="form-label">Tag (pisahkan dengan koma)</label>
+            <input type="text" name="tags" class="form-input" placeholder="kominfo, rapat, aceh tengah">
+        </div>
+
+        <!-- Featured -->
+        <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" name="is_featured" class="accent-act-500">
+            <span class="text-xs text-white/40">Jadikan video unggulan</span>
+        </label>
+
+        <!-- Submit -->
+        <button type="submit" class="glow-btn w-full justify-center">Simpan Video</button>
+    </form>
+</div>
+
+<script>
+function toggleSource() {
+    const type = document.getElementById('source_type').value;
+    document.getElementById('upload_file').style.display = type === 'local' ? 'block' : 'none';
+    document.getElementById('embed_url').style.display = type === 'embed' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

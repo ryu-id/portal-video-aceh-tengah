@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+.env
+*.db
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Uploads
+data/uploads/videos/*
+data/uploads/thumbnails/*
+data/cache/*
+data/logs/*
+!data/uploads/videos/.gitkeep
+!data/uploads/thumbnails/.gitkeep
+!data/cache/.gitkeep
+!data/logs/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+*.log
+*.pid
+*.lock
+*.wal
+*.shm

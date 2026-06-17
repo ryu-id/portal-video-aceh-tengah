@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Kelola Video — Admin Aceh Tengah{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-xl font-bold text-white/80">Kelola Video</h1>
+            <p class="text-xs text-white/30 mt-1">{{ videos|length }} video</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="glow-btn-outline text-xs">← Dashboard</a>
+    </div>
+
+    {% if videos %}
+    <div class="glass-card-static overflow-hidden">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="hidden sm:table-cell">Thumb</th>
+                    <th>Judul</th>
+                    <th class="hidden md:table-cell">OPD</th>
+                    <th>Status</th>
+                    <th class="hidden sm:table-cell">Tayangan</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in videos %}
+                <tr>
+                    <td class="hidden sm:table-cell">
+                        {% if v.thumbnail %}
+                        <img src="{{ url_for('public.serve_thumb', filename=v.thumbnail) }}" class="w-12 aspect-video object-cover rounded" loading="lazy">
+                        {% else %}
+                        <div class="w-12 aspect-video bg-dark-800 rounded flex items-center justify-center text-xs text-white/10">🎬</div>
+                        {% endif %}
+                    </td>
+                    <td class="text-white/70 text-sm max-w-[200px]">{{ v.title }}</td>
+                    <td class="hidden md:table-cell text-xs text-white/40">{{ v.opd.nama if v.opd else '-' }}</td>
+                    <td>
+                        {% if v.is_published %}
+                        <span class="badge-opd">Publik</span>
+                        {% else %}
+                        <span class="text-xs text-white/30">Draft</span>
+                        {% endif %}
+                    </td>
+                    <td class="hidden sm:table-cell text-xs text-white/40">{{ v.views }}</td>
+                    <td class="text-right">
+                        <a href="{{ url_for('admin.edit_video', vid=v.id) }}" class="text-xs text-gold-400/50 hover:text-gold-400 transition-colors mr-3">Edit</a>
+                        <form method="POST" action="{{ url_for('admin.delete_video', vid=v.id) }}" style="display:inline" onsubmit="return confirm('Hapus video {{ v.title|escape }}?')">
+                            <button type="submit" class="text-xs text-red-400/40 hover:text-red-400 transition-colors bg-transparent border-0 cursor-pointer">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🎬</div>
+        <div class="empty-state-title">Belum ada video</div>
+        <div class="empty-state-desc">Tambahkan video melalui dashboard admin</div>
+        <a href="{{ url_for('admin.add_video') }}" class="glow-btn text-xs mt-4">Tambah Video</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

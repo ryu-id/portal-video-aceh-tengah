@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Admin Aceh Tengah</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/aceh-tengah.css') }}">
+</head>
+<body class="bg-dark-950 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="ambient"><div class="ambient-orb"></div><div class="ambient-orb"></div></div>
+
+    <div class="w-full max-w-sm">
+        <div class="glass-card p-8">
+            <div class="text-center mb-6">
+                <span class="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-act-500 to-gold-400 flex items-center justify-center text-lg font-bold text-white mb-3">AT</span>
+                <h1 class="text-lg font-bold">Admin Portal Video</h1>
+                <p class="text-xs text-white/30 mt-1">Kabupaten Aceh Tengah</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('admin.login') }}" class="space-y-4">
+                <div>
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-input" placeholder="Masukkan username" required autocomplete="username" autofocus>
+                </div>
+                <div>
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-input" placeholder="Masukkan password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="glow-btn w-full justify-center mt-2">Masuk</button>
+            </form>
+
+            <p class="text-center mt-4">
+                <a href="/" class="text-[11px] text-white/20 hover:text-white/40 transition-colors">← Kembali ke Beranda</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

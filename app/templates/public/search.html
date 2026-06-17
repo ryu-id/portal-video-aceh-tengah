@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Cari: {{ query or 'Semua Video' }} — Portal Video Aceh Tengah{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Search Header -->
+    <div class="mb-8">
+        <h1 class="text-xl font-bold text-white/80 mb-4">
+            {% if query %}Hasil Pencarian: "{{ query }}"{% else %}Semua Video{% endif %}
+            {% if total > 0 %}
+            <span class="text-sm font-normal text-white/30">({{ total }} ditemukan)</span>
+            {% endif %}
+        </h1>
+        <form action="/search" method="GET" class="relative max-w-md">
+            <span class="search-icon">🔍</span>
+            <input type="text" name="q" value="{{ query }}" placeholder="Cari video, kegiatan, atau OPD..." class="search-bar" autocomplete="off">
+        </form>
+    </div>
+
+    {% if videos %}
+    <div class="video-grid">
+        {% for v in videos %}
+        <a href="/player/{{ v.id }}" class="video-card no-underline">
+            <div class="relative">
+                {% if v.thumbnail %}
+                <img src="{{ url_for('public.serve_thumb', filename=v.thumbnail) }}" alt="{{ v.title }}" class="thumbnail" loading="lazy">
+                {% else %}
+                <div class="thumbnail flex items-center justify-center text-3xl text-white/10">🎬</div>
+                {% endif %}
+                <div class="overlay">
+                    {% if v.kategori %}<span class="category-badge">{{ v.kategori }}</span>{% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="card-title">{{ v.title }}</div>
+                <div class="card-meta">
+                    {% if v.opd %}<span class="card-opd">🏛️ {{ v.opd.nama|truncate(20) }}</span>{% endif %}
+                    <span class="card-views">👁 {{ v.views }}x</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination mt-8">
+        {% if page > 1 %}
+        <a href="?q={{ query }}&page={{ page - 1 }}">←</a>
+        {% else %}
+        <span class="disabled">←</span>
+        {% endif %}
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <span class="active">{{ p }}</span>
+            {% elif p - page < 3 and page - p < 3 %}
+            <a href="?q={{ query }}&page={{ p }}">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if page < total_pages %}
+        <a href="?q={{ query }}&page={{ page + 1 }}">→</a>
+        {% else %}
+        <span class="disabled">→</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <div class="empty-state-title">Tidak ditemukan</div>
+        {% if query %}
+        <div class="empty-state-desc">Tidak ada video yang cocok dengan "{{ query }}"</div>
+        {% else %}
+        <div class="empty-state-desc">Belum ada video yang dipublikasikan</div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
